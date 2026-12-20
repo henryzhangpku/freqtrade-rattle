@@ -1,0 +1,35 @@
+#![dialect(Rust)]
+// Independent educational model. Inputs come from the documented slider ranges.
+
+fn sample(day: usize, window: usize, fee: usize, series: usize) -> f64 {
+    let prices = [
+        100.0, 102.0, 104.0, 103.0, 105.0, 109.0, 111.0, 107.0, 103.0, 100.0, 102.0, 98.0, 105.0,
+        109.0, 113.0, 116.0, 112.0, 108.0, 115.0, 111.0, 118.0, 124.0, 126.0, 125.0, 122.0, 118.0,
+        114.0, 117.0, 120.0, 122.0, 125.0, 128.0,
+    ];
+    let mut equity = 100.0;
+    let mut invested = false;
+    for t in 1..=day {
+        if invested {
+            equity *= prices[t] / prices[t - 1];
+        }
+        if t >= window {
+            let mut sum = 0.0;
+            for j in t - window..t {
+                sum += prices[j];
+            }
+            let enter = prices[t - 1] > sum / window as f64;
+            if enter != invested && series == 0 {
+                equity *= 1.0 - fee as f64 / 10000.0;
+            }
+            invested = enter;
+        }
+    }
+    equity
+}
+#[cfg(test)]
+#[test]
+fn example() {
+    assert_eq!(sample(31, 4, 0, 0), sample(31, 4, 0, 1));
+    assert!(sample(31, 4, 50, 0) < sample(31, 4, 50, 1));
+}
